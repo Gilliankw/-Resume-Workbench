@@ -1,0 +1,15 @@
+{
+  "scores":{
+    "match":{"points":31,"why":"核对、异常跟进和相关学历有证据；未披露结算系统经历。"},
+    "language":{"points":17,"why":"陈述清楚，交付频率与协作对象还可以具体说明。"},
+    "depth":{"points":20,"why":"有核对方法和脚本产出，但未给年限、范围和结果。"},
+    "innovation":{"points":7,"why":"发现重复记录并输出清单是一项实际改进，尚缺覆盖规模或节省时间。"}
+  },
+  "requirements":[
+    {"id":"R1","jd":"核对数据、跟进差异","hard":false,"state":"direct","evidence":["3","4"],"gap":"可写清信息来源和异常闭环，不可增加未经证实的结果。","ask":"遇到字段不一致时，怎样定位并确认？","learning":[]},
+    {"id":"R2","jd":"相关专业硕士","hard":true,"state":"direct","evidence":["6"],"gap":"已有学历信息。","ask":"无需补充。","learning":[]},
+    {"id":"R3","jd":"熟悉真实结算系统优先","hard":false,"state":"unverified","evidence":[],"gap":"必须补真实系统经验，不能靠措辞解决。","ask":"是否用过类似系统？若没有，可先用虚构数据做一次凭证对账练习。","learning":[]}
+  ],
+  "sources":[],
+  "voice":"虚构公司，无官网。采用中性书面语，说明对象、方法和交付。"
+}

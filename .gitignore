@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env*
+private/
+output/
+*.docx
+*.pdf
+*.png
+*.jpg
+*.jpeg
+
+.DS_Store
+resume-progress*.json
+typst-template-references/

@@ -1,0 +1,5 @@
+python-docx>=1.1,<2
+pypdf>=5,<7
+Pillow>=10,<13
+
+typst>=0.14.8,<0.16
