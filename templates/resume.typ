@@ -61,6 +61,15 @@
     block(below: 5pt, sticky: true, section-title(section.title))
   }
   for item in section.items {
-    block(width: 100%, below: cv.gap * 1pt, par(item))
+    if item.date != "" {
+      block(width: 100%, below: cv.gap * 1pt, sticky: true,
+        grid(columns: (1fr, auto), gutter: 12pt,
+          text(weight: "semibold", item.text),
+          align(right, text(size: 0.88em, fill: rgb("#4b5969"), item.date)),
+        )
+      )
+    } else {
+      block(width: 100%, below: cv.gap * 1pt, par(item.text))
+    }
   }
 }

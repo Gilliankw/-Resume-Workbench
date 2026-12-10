@@ -72,7 +72,7 @@ def editable(p):
     return bool(p.runs) and not any(e.tag in {qn("w:drawing"), qn("w:pict"), qn("w:hyperlink"), qn("w:fldChar"), qn("w:fldSimple"), qn("w:instrText"), qn("w:sdt"), qn("w:object")} for e in p._p.iter())
 
 SECTION_TITLE = re.compile(
-    r"^(?:教育背景|教育经历|工作经历|工作经验|实习经历|项目经历|专业技能|技能|证书|荣誉奖项|个人简介|"
+    r"^(?:教育背景|教育经历|教育|工作经历|工作经验|职业经历|实习经历|项目经历|项目经验|代表项目|专业技能|技能|证书|荣誉奖项|个人简介|"
     r"education|experience|work experience|professional experience|projects|skills|certifications|summary)[:：]?$",
     re.I,
 )
@@ -274,6 +274,31 @@ def export_blocks(data):
     return blocks, ids
 
 
+EXPERIENCE_SECTION = re.compile(
+    r"教育|学历|工作|职业|实习|项目|experience|education|projects?|employment",
+    re.I,
+)
+YEAR_MONTH = r"(?:19|20)\d{2}(?:\s*[./-]\s*(?:0?[1-9]|1[0-2])|\s*年(?:\s*(?:0?[1-9]|1[0-2])\s*月)?)?"
+DATE_SPAN = rf"{YEAR_MONTH}\s*(?:[-–—~～]|至|到|\bto\b)\s*(?:{YEAR_MONTH}|至今|现在|present|current|now)"
+DATE_PREFIX = re.compile(rf"^(?P<date>{DATE_SPAN})(?=\s|[^\x00-\x7f]|$)\s*(?P<title>.+)$", re.I)
+DATE_SUFFIX = re.compile(rf"^(?P<title>.+?)\s*[(（]?\s*(?P<date>{DATE_SPAN})\s*[)）]?$", re.I)
+
+
+def typst_entry(text, section):
+    if not EXPERIENCE_SECTION.search(section) or "\n" in text:
+        return {"text": text, "date": ""}
+    if re.match(r"^\s*(?:[•●▪◆]|[-–]\s|\d+(?:[、)]\s*|\.\s+))", text):
+        return {"text": text, "date": ""}
+    match = DATE_PREFIX.fullmatch(text.strip()) or DATE_SUFFIX.fullmatch(text.strip())
+    if not match:
+        return {"text": text, "date": ""}
+    title = match["title"].strip(" |｜·，,")
+    if not title or len(title) > 120 or title.endswith(("。", "！", "？", ";", "；")):
+        return {"text": text, "date": ""}
+    title = re.sub(r"\s*[|｜]\s*", " ｜ ", title)
+    return {"text": title, "date": match["date"]}
+
+
 def export_typst(data):
     import typst
 
@@ -295,7 +320,7 @@ def export_typst(data):
             if fields:
                 contact.extend(fields)
             else:
-                sections[-1]["items"].append(block["text"])
+                sections[-1]["items"].append(typst_entry(block["text"], sections[-1]["title"]))
     photo = normal_photo(data.get("photo"))
     content = {"name": blocks[0]["text"], "sections": sections, "contact": contact, "template": template, "photo": bool(photo)}
     for key, default, low, high in (("font", 11, 9, 13), ("margin", 18, 11, 24),
